@@ -22,16 +22,18 @@ FROM fluent/fluent-bit:5.2.1-debug
 # Expose this env variable so that the version can be used in the helm chart
 ENV FBVERSION=5.2.1-debug
 
-# CVE-2026-111497: the base image's libbrotli1 (1.1.0-2+b7) has an out-of-bounds write
-# in the Brotli decoder. Fixed in Debian trixie-security as 1.1.0-2+deb13u1 (DSA-6582-1),
-# but fluent/fluent-bit hasn't republished a base image with the patched package yet,
-# so pull it in directly rather than waiting on their release. Pinning the explicit
-# version (rather than --only-upgrade with no version) makes the build fail loudly if
-# that fixed version ever stops being the available candidate, instead of silently
-# no-op'ing and leaving the vulnerable one in place.
-#
-# libzstd1 (CVE-2026-124851) is upgraded the same way, to 1.5.7+dfsg-1+deb13u1.
-RUN apt-get update && apt-get install -y --only-upgrade libbrotli1=1.1.0-2+deb13u1 libzstd1=1.5.7+dfsg-1+deb13u1 && rm -rf /var/lib/apt/lists/*
+# The base image ships Debian trixie packages that are behind trixie-security, and
+# fluent/fluent-bit hasn't republished with the fixes yet:
+#   libbrotli1  1.1.0-2+deb13u1        CVE-2026-111497 (DSA-6582-1)
+#   libzstd1    1.5.7+dfsg-1+deb13u1   CVE-2026-124851 (DSA-6657-1)
+# --only-upgrade takes whatever version the repo offers, so a newer fix doesn't break the
+# build. The dpkg --compare-versions checks fail the build if either package ends up
+# older than the fixed version, instead of silently leaving the vulnerable one in place.
+# Same minimum-version approach as the os-pkg-fix stage in Dockerfile.
+RUN apt-get update && apt-get install -y --only-upgrade libbrotli1 libzstd1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libbrotli1)" ge 1.1.0-2+deb13u1 \
+ && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge 1.5.7+dfsg-1+deb13u1
 
 COPY --from=builder /go/src/github.com/newrelic/newrelic-fluent-bit-output/out_newrelic-linux-*.so /fluent-bit/bin/out_newrelic.so
 COPY *.conf /fluent-bit/etc/
