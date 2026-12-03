@@ -18,9 +18,9 @@ ENV TARGETPLATFORM=${TARGETPLATFORM:-linux/amd64}
 RUN echo "Building for ${TARGETPLATFORM} architecture"
 RUN make ${TARGETPLATFORM}
 
-FROM fluent/fluent-bit:5.1.5-debug
+FROM fluent/fluent-bit:5.2.1-debug
 # Expose this env variable so that the version can be used in the helm chart
-ENV FBVERSION=5.1.5-debug
+ENV FBVERSION=5.2.1-debug
 
 # CVE-2026-111497: the base image's libbrotli1 (1.1.0-2+b7) has an out-of-bounds write
 # in the Brotli decoder. Fixed in Debian trixie-security as 1.1.0-2+deb13u1 (DSA-6582-1),
@@ -29,7 +29,9 @@ ENV FBVERSION=5.1.5-debug
 # version (rather than --only-upgrade with no version) makes the build fail loudly if
 # that fixed version ever stops being the available candidate, instead of silently
 # no-op'ing and leaving the vulnerable one in place.
-RUN apt-get update && apt-get install -y --only-upgrade libbrotli1=1.1.0-2+deb13u1 && rm -rf /var/lib/apt/lists/*
+#
+# libzstd1 (CVE-2026-124851) is upgraded the same way, to 1.5.7+dfsg-1+deb13u1.
+RUN apt-get update && apt-get install -y --only-upgrade libbrotli1=1.1.0-2+deb13u1 libzstd1=1.5.7+dfsg-1+deb13u1 && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /go/src/github.com/newrelic/newrelic-fluent-bit-output/out_newrelic-linux-*.so /fluent-bit/bin/out_newrelic.so
 COPY *.conf /fluent-bit/etc/
