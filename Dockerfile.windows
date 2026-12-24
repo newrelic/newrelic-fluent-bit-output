@@ -1,6 +1,6 @@
 # escape=`
 
-ARG FLUENTBIT_VERSION=5.2.1
+ARG FLUENTBIT_VERSION=5.2.2
 ARG WINDOWS_VERSION=2022
 
 #################################################
