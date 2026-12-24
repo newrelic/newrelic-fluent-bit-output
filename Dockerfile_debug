@@ -1,5 +1,5 @@
 # We can't go past 1.20.X until this issue is solved: https://github.com/golang/go/issues/62130#issuecomment-1687335898
-FROM golang:1.27.4-bookworm AS builder
+FROM golang:1.27.5-bookworm AS builder
 
 WORKDIR /go/src/github.com/newrelic/newrelic-fluent-bit-output
 
@@ -18,9 +18,9 @@ ENV TARGETPLATFORM=${TARGETPLATFORM:-linux/amd64}
 RUN echo "Building for ${TARGETPLATFORM} architecture"
 RUN make ${TARGETPLATFORM}
 
-FROM fluent/fluent-bit:5.2.1-debug
+FROM fluent/fluent-bit:5.2.2-debug
 # Expose this env variable so that the version can be used in the helm chart
-ENV FBVERSION=5.2.1-debug
+ENV FBVERSION=5.2.2-debug
 
 # The base image ships Debian trixie packages that are behind trixie-security, and
 # fluent/fluent-bit hasn't republished with the fixes yet:

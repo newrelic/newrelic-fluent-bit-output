@@ -1,4 +1,4 @@
-FROM golang:1.27.4-bookworm AS builder
+FROM golang:1.27.5-bookworm AS builder
 
 WORKDIR /go/src/github.com/newrelic/newrelic-fluent-bit-output
 
@@ -49,9 +49,9 @@ RUN set -eu \
       grep -qF "Version: ${ver}" "/out/var/lib/dpkg/status.d/$pkg"; \
     done
 
-FROM fluent/fluent-bit:5.2.1
+FROM fluent/fluent-bit:5.2.2
 # Expose this env variable so that the version can be used in the helm chart
-ENV FBVERSION=5.2.1
+ENV FBVERSION=5.2.2
 
 # See the os-pkg-fix stage above: both paths are staged generically under /out so this
 # works unmodified across all architectures the image is built for.
